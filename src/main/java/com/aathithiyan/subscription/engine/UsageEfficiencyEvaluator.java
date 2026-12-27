@@ -5,7 +5,18 @@ import com.aathithiyan.subscription.entity.Subscription;
 import java.time.Duration;
 import java.time.LocalDateTime;
 
-public class UsageEfficiencyEvaluator {
+public final class UsageEfficiencyEvaluator {
+
+    private UsageEfficiencyEvaluator() {
+    }
+
+    private static final class Holder {
+        private static final UsageEfficiencyEvaluator INSTANCE = new UsageEfficiencyEvaluator();
+    }
+
+    public static UsageEfficiencyEvaluator getInstance() {
+        return Holder.INSTANCE;
+    }
 
     public record EfficiencyResult(
             Subscription subscription,

@@ -26,10 +26,10 @@ public class DecisionEngineService {
     private final PriceHistoryRepository priceHistoryRepository;
     private final SubscriptionMapper subscriptionMapper;
 
-    private final OverlapDetector overlapDetector = new OverlapDetector();
-    private final PriceHikeRiskEvaluator riskEvaluator = new PriceHikeRiskEvaluator();
-    private final UsageEfficiencyEvaluator efficiencyEvaluator = new UsageEfficiencyEvaluator();
-    private final DecisionEngine decisionEngine = new DecisionEngine();
+    private final OverlapDetector overlapDetector = OverlapDetector.getInstance();
+    private final PriceHikeRiskEvaluator riskEvaluator = PriceHikeRiskEvaluator.getInstance();
+    private final UsageEfficiencyEvaluator efficiencyEvaluator = UsageEfficiencyEvaluator.getInstance();
+    private final DecisionEngine decisionEngine = DecisionEngine.getInstance();
 
     public DecisionEngineService(SubscriptionRepository subscriptionRepository,
                                  UserRepository userRepository,

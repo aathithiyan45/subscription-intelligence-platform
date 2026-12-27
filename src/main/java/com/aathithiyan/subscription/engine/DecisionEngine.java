@@ -9,11 +9,23 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-public class DecisionEngine {
+public final class DecisionEngine {
 
-    private final OverlapDetector overlapDetector = new OverlapDetector();
-    private final PriceHikeRiskEvaluator riskEvaluator = new PriceHikeRiskEvaluator();
-    private final UsageEfficiencyEvaluator efficiencyEvaluator = new UsageEfficiencyEvaluator();
+    private final OverlapDetector overlapDetector = OverlapDetector.getInstance();
+    private final PriceHikeRiskEvaluator riskEvaluator = PriceHikeRiskEvaluator.getInstance();
+    private final UsageEfficiencyEvaluator efficiencyEvaluator = UsageEfficiencyEvaluator.getInstance();
+
+    private DecisionEngine() {
+    }
+
+    private static final class Holder {
+        private static final DecisionEngine INSTANCE = new DecisionEngine();
+    }
+
+    public static DecisionEngine getInstance() {
+        return Holder.INSTANCE;
+    }
+    private final DecisionScoringConfig scoringConfig = DecisionScoringConfig.getInstance();
 
     public record OpportunityResult(
             Subscription subscription,
@@ -52,41 +64,34 @@ public class DecisionEngine {
 
             // Signal 1: Overlap
             if (hasOverlap) {
-                score += 35.0;
+                score += scoringConfig.getOverlapWeight();
                 reasons.add("Category '" + sub.getCategory() + "' has multiple redundant active subscriptions.");
             }
 
             // Signal 2: Usage Efficiency
             if (effRes.efficiencyTier() == EfficiencyTier.NEVER_USED) {
-                score += 40.0;
+                score += scoringConfig.getNeverUsedWeight();
                 reasons.add("Subscription has never been used.");
             } else if (effRes.efficiencyTier() == EfficiencyTier.INEFFICIENT) {
-                score += 30.0;
+                score += scoringConfig.getInefficientWeight();
                 reasons.add("Subscription has not been used for over 60 days.");
             } else if (effRes.efficiencyTier() == EfficiencyTier.UNDERUTILIZED) {
-                score += 15.0;
+                score += scoringConfig.getUnderutilizedWeight();
                 reasons.add("Subscription has not been used for over 30 days.");
             }
 
             // Signal 3: Price Hike Risk
             if (riskRes.riskTier() == RiskTier.HIGH) {
-                score += 25.0;
+                score += scoringConfig.getHighRiskWeight();
                 reasons.add("Price hike risk is HIGH (escalated >20% or multiple price increases).");
             } else if (riskRes.riskTier() == RiskTier.MEDIUM) {
-                score += 10.0;
+                score += scoringConfig.getMediumRiskWeight();
                 reasons.add("Price hike risk is MEDIUM (price increases detected).");
             }
 
-            score = Math.min(100.0, score);
+            score = Math.min(scoringConfig.getMaxScore(), score);
 
-            OptimizationTier tier;
-            if (score >= 60.0) {
-                tier = OptimizationTier.HIGH;
-            } else if (score >= 35.0) {
-                tier = OptimizationTier.MEDIUM;
-            } else {
-                tier = OptimizationTier.LOW;
-            }
+            OptimizationTier tier = scoringConfig.resolveTier(score);
 
             BigDecimal monthlyPrice = overlapDetector.normalizeMonthlyPrice(sub);
             BigDecimal estimatedAnnualSavings = BigDecimal.ZERO;

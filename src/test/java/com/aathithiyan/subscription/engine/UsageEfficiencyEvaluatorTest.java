@@ -15,7 +15,12 @@ class UsageEfficiencyEvaluatorTest {
 
     @BeforeEach
     void setUp() {
-        evaluator = new UsageEfficiencyEvaluator();
+        evaluator = UsageEfficiencyEvaluator.getInstance();
+    }
+
+    @Test
+    void testSingletonInstance() {
+        assertThat(UsageEfficiencyEvaluator.getInstance()).isSameAs(evaluator);
     }
 
     @Test

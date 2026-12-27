@@ -8,7 +8,18 @@ import java.math.RoundingMode;
 import java.util.Comparator;
 import java.util.List;
 
-public class PriceHikeRiskEvaluator {
+public final class PriceHikeRiskEvaluator {
+
+    private PriceHikeRiskEvaluator() {
+    }
+
+    private static final class Holder {
+        private static final PriceHikeRiskEvaluator INSTANCE = new PriceHikeRiskEvaluator();
+    }
+
+    public static PriceHikeRiskEvaluator getInstance() {
+        return Holder.INSTANCE;
+    }
 
     public record RiskResult(
             Subscription subscription,

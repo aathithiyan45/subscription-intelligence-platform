@@ -20,7 +20,12 @@ class DecisionEngineTest {
 
     @BeforeEach
     void setUp() {
-        decisionEngine = new DecisionEngine();
+        decisionEngine = DecisionEngine.getInstance();
+    }
+
+    @Test
+    void testSingletonInstance() {
+        assertThat(DecisionEngine.getInstance()).isSameAs(decisionEngine);
     }
 
     @Test

@@ -10,7 +10,18 @@ import java.math.RoundingMode;
 import java.util.*;
 import java.util.stream.Collectors;
 
-public class OverlapDetector {
+public final class OverlapDetector {
+
+    private OverlapDetector() {
+    }
+
+    private static final class Holder {
+        private static final OverlapDetector INSTANCE = new OverlapDetector();
+    }
+
+    public static OverlapDetector getInstance() {
+        return Holder.INSTANCE;
+    }
 
     public record OverlapResult(
             SubscriptionCategory category,

@@ -18,7 +18,12 @@ class PriceHikeRiskEvaluatorTest {
 
     @BeforeEach
     void setUp() {
-        riskEvaluator = new PriceHikeRiskEvaluator();
+        riskEvaluator = PriceHikeRiskEvaluator.getInstance();
+    }
+
+    @Test
+    void testSingletonInstance() {
+        assertThat(PriceHikeRiskEvaluator.getInstance()).isSameAs(riskEvaluator);
     }
 
     @Test

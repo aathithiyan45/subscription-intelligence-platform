@@ -18,7 +18,12 @@ class OverlapDetectorTest {
 
     @BeforeEach
     void setUp() {
-        overlapDetector = new OverlapDetector();
+        overlapDetector = OverlapDetector.getInstance();
+    }
+
+    @Test
+    void testSingletonInstance() {
+        assertThat(OverlapDetector.getInstance()).isSameAs(overlapDetector);
     }
 
     @Test
